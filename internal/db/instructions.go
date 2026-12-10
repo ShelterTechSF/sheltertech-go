@@ -8,6 +8,7 @@ import (
 )
 
 type Instruction struct {
+	ServiceID   sql.NullInt32
 	Id          int
 	Instruction sql.NullString
 	CreatedAt   time.Time
@@ -67,14 +68,14 @@ const updateInstructionSql = `
 UPDATE public.instructions
 SET instruction = $2, updated_at = NOW()
 WHERE id = $1
-RETURNING id, instruction
+RETURNING id, instruction, service_id
 `
 
 func (m *Manager) UpdateInstruction(instructionId int, instruction *string) (*Instruction, error) {
 	row := m.DB.QueryRow(updateInstructionSql, instructionId, instruction)
 
 	var updated Instruction
-	err := row.Scan(&updated.Id, &updated.Instruction)
+	err := row.Scan(&updated.Id, &updated.Instruction, &updated.ServiceID)
 	if err != nil {
 		return nil, err
 	}
