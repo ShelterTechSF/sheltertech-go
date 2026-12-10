@@ -104,7 +104,7 @@ func main() {
 	datathonManager := datathon.New(dbManager)
 	newsArticlesManager := newsarticles.New(dbManager)
 	eligibilityManager := eligibilities.New(dbManager)
-	phonesManager := phones.New(dbManager)
+	phonesManager := phones.New(dbManager, searchindex.NewAlgoliaIndexer(algoliaAppID, algoliaAPIKey, algoliaIndexPrefix))
 	textingsManager := textings.New(dbManager, textellentURL, textellentAPIKey)
 	translationManager := translation.New(services.NewGoogleTranslateService(googleTranslateCredentials), googleTranslateCredentials)
 	instructionsManager := instructions.New(dbManager)
