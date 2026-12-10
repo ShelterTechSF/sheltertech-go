@@ -107,8 +107,8 @@ func main() {
 	phonesManager := phones.New(dbManager, searchindex.NewAlgoliaIndexer(algoliaAppID, algoliaAPIKey, algoliaIndexPrefix))
 	textingsManager := textings.New(dbManager, textellentURL, textellentAPIKey)
 	translationManager := translation.New(services.NewGoogleTranslateService(googleTranslateCredentials), googleTranslateCredentials)
-	instructionsManager := instructions.New(dbManager)
-	notesManager := notes.New(dbManager)
+	instructionsManager := instructions.New(dbManager, searchindex.NewAlgoliaIndexer(algoliaAppID, algoliaAPIKey, algoliaIndexPrefix))
+	notesManager := notes.New(dbManager, searchindex.NewAlgoliaIndexer(algoliaAppID, algoliaAPIKey, algoliaIndexPrefix))
 
 	if err := sentry.Init(sentry.ClientOptions{
 		Dsn:           "https://33395501c62bebff33ef58295a800bb3@o191099.ingest.sentry.io/4505843152846848",
