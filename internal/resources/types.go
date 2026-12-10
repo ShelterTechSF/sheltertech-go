@@ -167,10 +167,19 @@ func SourceAttribution(sourceAttribution string) string {
 }
 
 func ConvertServicesToResourceServices(dbServices []*db.Service, dbClient *db.Manager) []*ResourceService {
+	return convertServicesToResourceServices(dbServices, dbClient, dbClient.GetCategoriesByServiceID)
+}
+
+// ResourcesController preloads categories for every nested service.
+func ConvertPreloadedServicesToResourceServices(dbServices []*db.Service, dbClient *db.Manager) []*ResourceService {
+	return convertServicesToResourceServices(dbServices, dbClient, dbClient.GetPreloadedCategoriesByServiceID)
+}
+
+func convertServicesToResourceServices(dbServices []*db.Service, dbClient *db.Manager, categoryLoader func(int) []*db.Category) []*ResourceService {
 	resourceServices := []*ResourceService{}
 	for _, dbService := range dbServices {
 		resourceService := convertServiceToResourceService(dbService)
-		resourceService.Categories = categories.FromDBTypeArray(dbClient.GetCategoriesByServiceID(dbService.Id))
+		resourceService.Categories = categories.FromDBTypeArray(categoryLoader(dbService.Id))
 		resourceService.Notes = notes.FromNoteDBTypeArray(dbClient.GetNotesByServiceID(dbService.Id))
 		resourceService.Addresses = addresses.FromAddressesDBTypeArray(dbClient.GetAddressesByServiceID(dbService.Id))
 		resourceService.Eligibilities = eligibilities.FromEligibilitiesDBTypeArray(dbClient.GetEligibilitiesByServiceID(dbService.Id))

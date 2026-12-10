@@ -53,11 +53,11 @@ func (m *Manager) GetByID(w http.ResponseWriter, r *http.Request) {
 	dbService := m.DbClient.GetResourceById(resourceId)
 	response := FromDBType(dbService)
 	response.Schedule = schedules.FromDBType(m.DbClient.GetScheduleByResourceId(resourceId))
-	response.Categories = categories.FromDBTypeArray(m.DbClient.GetCategoriesByResourceID(resourceId))
+	response.Categories = categories.FromDBTypeArray(m.DbClient.GetPreloadedCategoriesByResourceID(resourceId))
 	response.Notes = notes.FromNoteDBTypeArray(m.DbClient.GetNotesByResourceID(resourceId))
 	response.Addresses = addresses.FromAddressesDBTypeArray(m.DbClient.GetAddressesByResourceID(resourceId))
 	response.Phones = phones.FromDBTypeArray(m.DbClient.GetPhonesByResourceID(resourceId))
-	response.Services = ConvertServicesToResourceServices(m.DbClient.GetApprovedServicesByResourceId(resourceId), m.DbClient)
+	response.Services = ConvertPreloadedServicesToResourceServices(m.DbClient.GetApprovedServicesByResourceId(resourceId), m.DbClient)
 
 	resourceResponse := &ResourceResponse{
 		Resource: response,
