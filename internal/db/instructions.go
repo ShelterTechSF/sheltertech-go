@@ -8,6 +8,7 @@ import (
 )
 
 type Instruction struct {
+	ServiceID   sql.NullInt32
 	Id          int
 	Instruction sql.NullString
 	CreatedAt   time.Time
@@ -23,7 +24,7 @@ WHERE i.service_id = $1
 const createInstructionSql = `
 INSERT INTO public.instructions (service_id, instruction, created_at, updated_at)
 VALUES ($1, $2, NOW(), NOW())
-RETURNING id, instruction
+RETURNING id, instruction, service_id
 `
 
 func (m *Manager) GetInstructionsByServiceID(serviceId int) []*Instruction {
@@ -40,7 +41,7 @@ func (m *Manager) CreateInstruction(serviceId *int, instruction *string) (*Instr
 	row := m.DB.QueryRow(createInstructionSql, serviceId, instruction)
 
 	var created Instruction
-	err := row.Scan(&created.Id, &created.Instruction)
+	err := row.Scan(&created.Id, &created.Instruction, &created.ServiceID)
 	if err != nil {
 		return nil, err
 	}
