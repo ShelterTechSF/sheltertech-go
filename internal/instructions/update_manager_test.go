@@ -21,7 +21,7 @@ func TestManager_Update(t *testing.T) {
 UPDATE public.instructions
 SET instruction = $2, updated_at = NOW()
 WHERE id = $1
-RETURNING id, instruction
+RETURNING id, instruction, service_id
 `
 
 	tests := []struct {
@@ -39,7 +39,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(updateInstructionQuery)).
 					WithArgs(456, "Bring proof of address").
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, "Bring proof of address"))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, "Bring proof of address", 123))
 			},
 			expectedStatus: http.StatusOK,
 			expectedBody:   `{"instruction":{"instruction":"Bring proof of address","id":456}}`,
@@ -51,7 +51,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(updateInstructionQuery)).
 					WithArgs(456, nil).
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, nil))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, nil, 123))
 			},
 			expectedStatus: http.StatusOK,
 			expectedBody:   `{"instruction":{"instruction":null,"id":456}}`,
@@ -63,7 +63,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(updateInstructionQuery)).
 					WithArgs(456, nil).
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, nil))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, nil, 123))
 			},
 			expectedStatus: http.StatusOK,
 			expectedBody:   `{"instruction":{"instruction":null,"id":456}}`,
