@@ -207,7 +207,7 @@ func (m *Manager) InsertScheduleDayChangeRequest(scheduleId int, changes Schedul
 	err = tx.QueryRow(
 		insertChangeRequestSql,
 		"ScheduleDayChangeRequest",
-		scheduleDayId,
+		nil, // Rails records the absent submitted schedule_day_id, not the new row ID.
 		StatusPending,
 		ActionEdit,
 		resourceId,

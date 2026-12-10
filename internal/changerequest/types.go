@@ -103,7 +103,17 @@ func (cr *ChangeRequest) UnmarshalJSON(data []byte) error {
 }
 
 type ScheduleDayChangeRequest struct {
-	ScheduleDayChangeRequest ChangeRequestResponse `json:"schedule_day_change_request"`
+	ScheduleDayChangeRequest ScheduleDayChangeRequestResponse `json:"schedule_day_change_request"`
+}
+
+// Rails leaves object_id null when creating a day through its schedule.
+// Existing-day edits retain the ID of the submitted schedule day.
+type ScheduleDayChangeRequestResponse struct {
+	Id           int           `json:"id"`
+	Status       string        `json:"status"`
+	Type         string        `json:"type"`
+	ObjectID     *int          `json:"object_id"`
+	FieldChanges []FieldChange `json:"field_changes"`
 }
 
 type AddressFields struct {

@@ -597,11 +597,11 @@ func (m *Manager) UpdateScheduleDay(w http.ResponseWriter, r *http.Request) {
 	orderFieldChanges(fieldChangesResponse, changeRequestPayload.ChangeRequest.rawJSON)
 
 	response := &ScheduleDayChangeRequest{
-		ScheduleDayChangeRequest: ChangeRequestResponse{
+		ScheduleDayChangeRequest: ScheduleDayChangeRequestResponse{
 			Id:           *changeRequestId,
 			Status:       "pending",
 			Type:         "ScheduleDayChangeRequest",
-			ObjectID:     scheduleDayId,
+			ObjectID:     &scheduleDayId,
 			FieldChanges: fieldChangesResponse,
 		},
 	}
@@ -623,7 +623,7 @@ func (m *Manager) createScheduleDay(w http.ResponseWriter, r *http.Request, payl
 		return
 	}
 
-	changeRequestId, scheduleDayId, err := m.DbClient.InsertScheduleDayChangeRequest(payload.ScheduleID, scheduleDayChanges)
+	changeRequestId, _, err := m.DbClient.InsertScheduleDayChangeRequest(payload.ScheduleID, scheduleDayChanges)
 	if err != nil {
 		common.WriteErrorJson(w, http.StatusInternalServerError, err.Error())
 		return
@@ -635,11 +635,11 @@ func (m *Manager) createScheduleDay(w http.ResponseWriter, r *http.Request, payl
 	orderFieldChanges(fieldChangesResponse, payload.ChangeRequest.rawJSON)
 
 	response := &ScheduleDayChangeRequest{
-		ScheduleDayChangeRequest: ChangeRequestResponse{
+		ScheduleDayChangeRequest: ScheduleDayChangeRequestResponse{
 			Id:           *changeRequestId,
 			Status:       "pending",
 			Type:         "ScheduleDayChangeRequest",
-			ObjectID:     *scheduleDayId,
+			ObjectID:     nil,
 			FieldChanges: fieldChangesResponse,
 		},
 	}
