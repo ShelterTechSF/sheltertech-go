@@ -103,7 +103,7 @@ func (m *Manager) GetByID(w http.ResponseWriter, r *http.Request) {
 
 	// Populate the response with service details
 	response := FromDBType(dbService)
-	response.Categories = categories.FromDBTypeArray(m.DbClient.GetCategoriesByServiceID(serviceId))
+	response.Categories = categories.FromDBTypeArray(m.DbClient.GetPreloadedCategoriesByServiceID(serviceId))
 	response.Notes = notes.FromNoteDBTypeArray(m.DbClient.GetNotesByServiceID(serviceId))
 	response.Addresses = addresses.FromAddressesDBTypeArray(m.DbClient.GetAddressesByServiceID(serviceId))
 	response.Eligibilities = eligibilities.FromEligibilitiesDBTypeArray(m.DbClient.GetEligibilitiesByServiceID(serviceId))
