@@ -28,7 +28,7 @@ WHERE n.resource_id = $1
 `
 
 const deleteNoteByIDSql = `
-DELETE FROM public.notes WHERE id = $1
+DELETE FROM public.notes WHERE id = $1 RETURNING resource_id, service_id
 `
 
 func (m *Manager) GetNotesByServiceID(serviceId int) []*Note {
@@ -51,18 +51,16 @@ func (m *Manager) GetNotesByResourceID(resourceId int) []*Note {
 	return scanNotes(rows)
 }
 
-func (m *Manager) DeleteNoteByID(id int) (bool, error) {
-	res, err := m.DB.Exec(deleteNoteByIDSql, id)
-	if err != nil {
-		return false, err
+func (m *Manager) DeleteNoteByID(id int) (*Note, error) {
+	var note Note
+	err := m.DB.QueryRow(deleteNoteByIDSql, id).Scan(&note.ResourceId, &note.ServiceId)
+	if err == sql.ErrNoRows {
+		return nil, nil
 	}
-
-	rowCount, err := res.RowsAffected()
 	if err != nil {
-		return false, err
+		return nil, err
 	}
-
-	return rowCount > 0, nil
+	return &note, nil
 }
 
 func scanNotes(rows *sql.Rows) []*Note {
