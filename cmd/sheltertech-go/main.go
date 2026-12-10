@@ -107,7 +107,7 @@ func main() {
 	phonesManager := phones.New(dbManager)
 	textingsManager := textings.New(dbManager, textellentURL, textellentAPIKey)
 	translationManager := translation.New(services.NewGoogleTranslateService(googleTranslateCredentials), googleTranslateCredentials)
-	instructionsManager := instructions.New(dbManager)
+	instructionsManager := instructions.New(dbManager, searchindex.NewAlgoliaIndexer(algoliaAppID, algoliaAPIKey, algoliaIndexPrefix))
 	notesManager := notes.New(dbManager)
 
 	if err := sentry.Init(sentry.ClientOptions{

@@ -17,7 +17,7 @@ func TestManager_Create(t *testing.T) {
 	const createInstructionQuery = `
 INSERT INTO public.instructions (service_id, instruction, created_at, updated_at)
 VALUES ($1, $2, NOW(), NOW())
-RETURNING id, instruction
+RETURNING id, instruction, service_id
 `
 
 	tests := []struct {
@@ -33,7 +33,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(createInstructionQuery)).
 					WithArgs(123, "Bring ID").
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, "Bring ID"))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, "Bring ID", 123))
 			},
 			expectedStatus: http.StatusCreated,
 			expectedBody:   `{"instruction":{"instruction":"Bring ID","id":456}}`,
@@ -44,7 +44,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(createInstructionQuery)).
 					WithArgs(123, nil).
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, nil))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, nil, 123))
 			},
 			expectedStatus: http.StatusCreated,
 			expectedBody:   `{"instruction":{"instruction":null,"id":456}}`,
@@ -55,7 +55,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(createInstructionQuery)).
 					WithArgs(123, nil).
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, nil))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, nil, 123))
 			},
 			expectedStatus: http.StatusCreated,
 			expectedBody:   `{"instruction":{"instruction":null,"id":456}}`,
@@ -73,7 +73,7 @@ RETURNING id, instruction
 			setupMock: func(mock sqlmock.Sqlmock) {
 				mock.ExpectQuery(regexp.QuoteMeta(createInstructionQuery)).
 					WithArgs(nil, "Bring ID").
-					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction"}).AddRow(456, "Bring ID"))
+					WillReturnRows(sqlmock.NewRows([]string{"id", "instruction", "service_id"}).AddRow(456, "Bring ID", 123))
 			},
 			expectedStatus: http.StatusCreated,
 			expectedBody:   `{"instruction":{"instruction":"Bring ID","id":456}}`,
