@@ -84,11 +84,12 @@ func TestManagerUpdateScheduleDayCreatesChangeRequestAndAppliesHours(t *testing.
 
 	var response ScheduleDayChangeRequest
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
-	assert.Equal(t, ChangeRequestResponse{
+	scheduleDayID := 12
+	assert.Equal(t, ScheduleDayChangeRequestResponse{
 		Id:       44,
 		Status:   "pending",
 		Type:     "ScheduleDayChangeRequest",
-		ObjectID: 12,
+		ObjectID: &scheduleDayID,
 		FieldChanges: []FieldChange{
 			{FieldName: "closes_at", FieldValue: "1700"},
 			{FieldName: "opens_at", FieldValue: "900"},
@@ -110,7 +111,7 @@ func TestManagerCreateScheduleDayChangeRequestInsertsScheduleDay(t *testing.T) {
 		WithArgs(77, "Tuesday", 1000, 1430).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(88))
 	mock.ExpectQuery(regexp.QuoteMeta(insertChangeRequestForScheduleDayTest)).
-		WithArgs("ScheduleDayChangeRequest", 88, db.StatusPending, db.ActionEdit, 55).
+		WithArgs("ScheduleDayChangeRequest", nil, db.StatusPending, db.ActionEdit, 55).
 		WillReturnRows(sqlmock.NewRows([]string{"id"}).AddRow(99))
 	mock.ExpectExec(regexp.QuoteMeta(insertScheduleDayFieldChangeTest)).
 		WithArgs("day", "Tuesday", 99).
@@ -139,16 +140,19 @@ func TestManagerCreateScheduleDayChangeRequestInsertsScheduleDay(t *testing.T) {
 
 	var response ScheduleDayChangeRequest
 	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &response))
-	assert.Equal(t, ChangeRequestResponse{
+	assert.Equal(t, ScheduleDayChangeRequestResponse{
 		Id:       99,
 		Status:   "pending",
 		Type:     "ScheduleDayChangeRequest",
-		ObjectID: 88,
+		ObjectID: nil,
 		FieldChanges: []FieldChange{
 			{FieldName: "day", FieldValue: "Tuesday"},
 			{FieldName: "opens_at", FieldValue: "1000"},
 			{FieldName: "closes_at", FieldValue: "1430"},
 		},
 	}, response.ScheduleDayChangeRequest)
+	var rawResponse map[string]map[string]json.RawMessage
+	require.NoError(t, json.Unmarshal(w.Body.Bytes(), &rawResponse))
+	require.Equal(t, "null", string(rawResponse["schedule_day_change_request"]["object_id"]))
 	assert.NoError(t, mock.ExpectationsWereMet())
 }
