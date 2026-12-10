@@ -157,9 +157,9 @@ func (m *Manager) UpdatePhone(
 }
 
 func (m *Manager) GetPhoneByID(id int) (*Phone, error) {
-	row := m.DB.QueryRow("SELECT id, number, service_type FROM public.phones WHERE id = $1", id)
+	row := m.DB.QueryRow("SELECT id, number, service_type, COALESCE(resource_id, 0) FROM public.phones WHERE id = $1", id)
 	var phone Phone
-	err := row.Scan(&phone.Id, &phone.Number, &phone.ServiceType)
+	err := row.Scan(&phone.Id, &phone.Number, &phone.ServiceType, &phone.ResourceId)
 	if err == sql.ErrNoRows {
 		return nil, nil
 	}
