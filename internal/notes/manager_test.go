@@ -2,6 +2,7 @@ package notes
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"net/http"
 	"net/http/httptest"
@@ -16,7 +17,7 @@ import (
 
 func TestManager_Delete(t *testing.T) {
 	const deleteNoteQuery = `
-DELETE FROM public.notes WHERE id = $1
+DELETE FROM public.notes WHERE id = $1 RETURNING resource_id, service_id
 `
 
 	tests := []struct {
@@ -30,9 +31,9 @@ DELETE FROM public.notes WHERE id = $1
 			name: "deletes note",
 			id:   "123",
 			setupMock: func(mock sqlmock.Sqlmock) {
-				mock.ExpectExec(regexp.QuoteMeta(deleteNoteQuery)).
+				mock.ExpectQuery(regexp.QuoteMeta(deleteNoteQuery)).
 					WithArgs(123).
-					WillReturnResult(sqlmock.NewResult(0, 1))
+					WillReturnRows(sqlmock.NewRows([]string{"resource_id", "service_id"}).AddRow(22, nil))
 			},
 			expectedStatus: http.StatusNoContent,
 			expectedBody:   "",
@@ -41,9 +42,9 @@ DELETE FROM public.notes WHERE id = $1
 			name: "returns not found when note does not exist",
 			id:   "123",
 			setupMock: func(mock sqlmock.Sqlmock) {
-				mock.ExpectExec(regexp.QuoteMeta(deleteNoteQuery)).
+				mock.ExpectQuery(regexp.QuoteMeta(deleteNoteQuery)).
 					WithArgs(123).
-					WillReturnResult(sqlmock.NewResult(0, 0))
+					WillReturnError(sql.ErrNoRows)
 			},
 			expectedStatus: http.StatusNotFound,
 			expectedBody:   "404: Note not found for ID: 123\n",
@@ -59,7 +60,7 @@ DELETE FROM public.notes WHERE id = $1
 			name: "returns internal server error when delete fails",
 			id:   "123",
 			setupMock: func(mock sqlmock.Sqlmock) {
-				mock.ExpectExec(regexp.QuoteMeta(deleteNoteQuery)).
+				mock.ExpectQuery(regexp.QuoteMeta(deleteNoteQuery)).
 					WithArgs(123).
 					WillReturnError(errors.New("database unavailable"))
 			},
