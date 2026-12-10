@@ -377,6 +377,13 @@ func (m *Manager) DeleteAddress(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Refresh also on an idempotent retry, so a prior index failure can recover.
+	if status == db.ServiceAddressDeleteDeleted || status == db.ServiceAddressDeleteNotAssociated {
+		if err := searchindex.RebuildService(r.Context(), m.DbClient.DB, m.SearchIndex, serviceId); err != nil {
+			common.WriteErrorJson(w, http.StatusInternalServerError, common.InternalServerErrorMessage)
+			return
+		}
+	}
 	switch status {
 	case db.ServiceAddressDeleteDeleted:
 		w.WriteHeader(http.StatusNoContent)
